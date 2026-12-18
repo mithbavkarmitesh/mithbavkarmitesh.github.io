@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-jjwQHKkUqUxD9cI7a90D+dHNozV3/GCOjxrTv2ex/PM='; base-uri 'none'; form-action 'none'">
+<title>Critter Flick challenge</title>
+<meta name="description" content="A friend challenged you in Critter Flick. Same 60 seconds, same critters. Can you beat their score?">
+<meta property="og:title" content="Can you beat my Critter Flick score?">
+<meta property="og:description" content="Same 60 seconds, same critters. Tap to take the challenge.">
+<meta property="og:image" content="https://mithbavkarmitesh.github.io/icon.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="/icon.png">
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #fff7ed; color: #1f2937; }
+  main { max-width: 440px; margin: 0 auto; padding: 28px 18px 40px; text-align: center; }
+  .card { background: linear-gradient(135deg, #ffb020, #ff5a3d); color: #fff; border-radius: 26px; padding: 26px 20px; box-shadow: 0 10px 28px rgba(255, 90, 61, .35); }
+  .card img { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+  h1 { font-size: 26px; margin: 14px 0 6px; line-height: 1.2; }
+  .score { font-size: 48px; font-weight: 800; margin: 6px 0 2px; }
+  .sub { opacity: .95; font-weight: 600; }
+  .btn { display: block; margin: 14px 0 0; padding: 15px 18px; border-radius: 16px; font-weight: 800; font-size: 17px; text-decoration: none; }
+  .primary { background: #5b3cf0; color: #fff; }
+  .secondary { background: #fff; color: #5b3cf0; border: 2px solid #5b3cf0; }
+  .code { margin-top: 22px; font-size: 14px; color: #6b7280; }
+  .code b { display: block; font-size: 24px; letter-spacing: 2px; color: #1f2937; margin-top: 4px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .steps { text-align: left; margin-top: 22px; font-size: 14px; color: #4b5563; line-height: 1.5; }
+  .bad { display: none; }
+  footer { margin-top: 28px; font-size: 12px; color: #9ca3af; }
+  footer a { color: inherit; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #12101f; color: #f3f4f6; }
+    .secondary { background: transparent; color: #c4b5fd; border-color: #c4b5fd; }
+    .code b { color: #f3f4f6; }
+    .steps { color: #d1d5db; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <img src="/icon.png" alt="Critter Flick">
+    <h1 id="title">A friend challenges you!</h1>
+    <div class="sub" id="lead">Score to beat</div>
+    <div class="score" id="score">?</div>
+    <div class="sub" id="detail">Same 60 seconds, same critters.</div>
+  </div>
+
+  <div id="ok">
+    <a class="btn primary" id="open" href="#">Open in Critter Flick</a>
+    <a class="btn secondary" id="get" href="https://play.google.com/store/apps/details?id=com.critterflick.game">Get Critter Flick on Google Play</a>
+    <div class="code">Or open the game, tap <i>Got a challenge code from a friend?</i> and type:<b id="code">—</b></div>
+    <div class="steps">Critter Flick is a free, offline game. This page reads the challenge on your phone only: the code and name after “#” in the link are never sent to any server.</div>
+  </div>
+
+  <div class="bad" id="bad">
+    <p>This challenge link looks broken. Ask your friend to send it again.</p>
+    <a class="btn secondary" href="https://play.google.com/store/apps/details?id=com.critterflick.game">Get Critter Flick on Google Play</a>
+  </div>
+
+  <footer><a href="/privacy.html">Privacy policy</a></footer>
+</main>
+<script>
+(function () {
+  // Same format as app/lib/core/challenge.dart (ChallengeCode).
+  var ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  function check(data) {
+    var h = (0x811C9DC5 ^ 0x43463121) >>> 0;
+    for (var i = 0; i < 6; i++) {
+      h = (h ^ Number((data >> BigInt(8 * i)) & 0xFFn)) >>> 0;
+      h = Number((BigInt(h) * 0x01000193n) & 0xFFFFFFFFn);
+    }
+    return (h ^ (h >>> 12) ^ (h >>> 24)) & 0xFFF;
+  }
+  function parse(text) {
+    var s = String(text).toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, '');
+    if (s.length !== 12) return null;
+    var bits = 0n;
+    for (var i = 0; i < 12; i++) {
+      var v = ALPHA.indexOf(s[i]);
+      if (v < 0) return null;
+      bits = (bits << 5n) | BigInt(v);
+    }
+    var data = bits >> 12n;
+    if (Number(bits & 0xFFFn) !== check(data)) return null;
+    var ver = Number((data >> 46n) & 3n), level = Number((data >> 44n) & 3n);
+    var seed = Number((data >> 20n) & 0xFFFFFFn), score = Number(data & 0xFFFFFn);
+    if (ver !== 1 || level < 1 || level > 3 || seed === 0) return null;
+    return { raw: s, level: level, score: score };
+  }
+  function cleanName(raw) {
+    if (!raw) return null;
+    var t;
+    try { t = decodeURIComponent(raw.replace(/\+/g, ' ')); } catch (e) { return null; }
+    t = t.replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim();
+    if (!t) return null;
+    var chars = Array.from(t);
+    return chars.length > 16 ? chars.slice(0, 16).join('').trim() : t;
+  }
+  var hash = location.hash.replace(/^#/, '');
+  var parts = hash.split('~');
+  var c = parse(parts[0] || '');
+  if (!c) {
+    document.getElementById('ok').style.display = 'none';
+    document.getElementById('bad').style.display = 'block';
+    document.getElementById('title').textContent = 'Challenge not found';
+    document.getElementById('lead').textContent = '';
+    document.getElementById('score').textContent = '';
+    document.getElementById('detail').textContent = '';
+    return;
+  }
+  var name = cleanName(parts[1]);
+  if (name) document.getElementById('title').textContent = name + ' challenges you!';
+  document.getElementById('score').textContent = c.score.toLocaleString('en-US');
+  document.getElementById('detail').textContent = 'Same 60 seconds, same critters. Difficulty ' + c.level + ' of 3.';
+  document.getElementById('code').textContent = c.raw.slice(0, 4) + '-' + c.raw.slice(4, 8) + '-' + c.raw.slice(8);
+  var play = 'https://play.google.com/store/apps/details?id=com.critterflick.game';
+  var path = 'c/' + c.raw + (name ? '?n=' + encodeURIComponent(name) : '');
+  var android = /Android/i.test(navigator.userAgent);
+  var open = document.getElementById('open');
+  if (android) {
+    open.href = 'intent://' + path + '#Intent;scheme=critterflick;package=com.critterflick.game;S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+  } else {
+    open.style.display = 'none';
+  }
+})();
+</script>
+</body>
+</html>
