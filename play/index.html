@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Critter Flick on Google Play</title>
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#1b1340;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
+main{padding:24px;max-width:360px}
+h1{font-size:26px;margin:0 0 8px}
+p{opacity:.85;margin:0 0 22px}
+a.btn{display:block;background:#ffcc33;color:#1b1340;font-weight:800;font-size:18px;padding:16px;border-radius:14px;text-decoration:none;margin-bottom:12px}
+a.alt{color:#cfc6ff;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Critter Flick</h1>
+<p>Flick, bounce &amp; catch 64 cute critters. Free and fully offline.</p>
+<a class="btn" id="go" href="https://play.google.com/store/apps/details?id=com.critterflick.game&amp;utm_source=instagram&amp;utm_campaign=redirect">Get it on Google Play</a>
+<a class="alt" href="market://details?id=com.critterflick.game">Open in the Play Store app</a>
+</main>
+<script>
+(function(){
+  var web = document.getElementById('go').href;
+  var ua = navigator.userAgent || '';
+  if (/Android/i.test(ua)) {
+    location.href = 'intent://details?id=com.critterflick.game#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+  } else {
+    location.href = web;
+  }
+})();
+</script>
+</body>
+</html>
